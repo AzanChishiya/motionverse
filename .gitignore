@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+*.tsbuildinfo
+
+# Vercel
+.vercel/
+
+# Local environment files (never commit secrets)
+.env
+.env.*
+!.env.example
+
+# Fetched MediaPipe binaries — recreated by `npm run prepare-assets` (postinstall / prebuild)
+public/mediapipe/
+public/models/
+
+# Test and QA output
+qa/
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+coverage/
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+.vscode/
+.idea/
+
+# Local recordings / camera test sessions (never commit camera data)
+recordings/
+.vercel
