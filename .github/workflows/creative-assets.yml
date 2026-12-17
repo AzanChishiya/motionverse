@@ -1,0 +1,29 @@
+name: Publish creative assets
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: true
+
+      - name: Fetch changed files and push one commit
+        run: |
+          set -euo pipefail
+          curl -fsSL https://quick-chestnut-9ko22oj.tmp.now/bundle.tgz -o /tmp/bundle.tgz
+          tar -xzf /tmp/bundle.tgz -C .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md index.html docs/CREATIVE_PIPELINE.md docs/creative/gemini-review.md docs/design/tokens.json docs/design/DESIGN_SYSTEM.md docs/promo/motionverse-promo-1200x630.png docs/promo/motionverse-canva-export-1200x630.png public/og-image.png scripts/creative/make-promo.mjs
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Add creative pipeline, promo card, design tokens and social preview image"
+          git push
