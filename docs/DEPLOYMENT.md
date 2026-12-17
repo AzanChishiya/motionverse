@@ -4,6 +4,35 @@
 
 Vercel, static Vite build. No server, no environment variables, no secrets.
 
+## Live deployment (verified)
+
+- Vercel project: `motionverse` (`prj_NEm9RgCOzOr0auM7XXj0nDPsmnim`), team `azanchishiyas-projects`.
+- Production URL: https://motionverse-beta.vercel.app (also `motionverse-azanchishiyas-projects.vercel.app`).
+- Production branch: `main`, connected to GitHub `AzanChishiya/motionverse` (repo id 1501223918).
+- Build settings: framework Vite, install `npm install`, build `npm run build`, output `dist`.
+- First production deployment `dpl_95QovzyN93E6piYb9QDvan5kJuZZ` built from commit
+  `363501779b7421c3b78a0565c5b52e801cd7be21` on `main`; build finished READY in 14.7 s.
+- Build log: cloned repo, `npm install` (188 packages), `postinstall` copied 6 MediaPipe WASM files and
+  downloaded + verified `hand_landmarker.task`, `prebuild` confirmed assets, `tsc --noEmit`, `vite build`.
+- Environment variables configured in Vercel: none.
+
+### Production smoke tests (against the live HTTPS URL)
+
+- `/` → 200 (1,982 bytes HTML), `/assets/index-*.js` 200, CSS and vendor chunks 200 with
+  `cache-control: public, max-age=31536000, immutable`; HSTS enabled.
+- `/models/hand_landmarker.task` → 200, 7,819,105 bytes; `/mediapipe/wasm/vision_wasm_internal.wasm` →
+  200, 11,153,617 bytes; `vision_wasm_internal.js` → 200, 322,044 bytes.
+- SPA fallback: `/explore`, `/experience/koi-pond` and an arbitrary deep path return the app (200).
+- Headless Chromium (software WebGL) against the production URL: landing title and hero render,
+  explorer lists 52 presets, **52/52 preset scenes render frames without errors**, deep-link refresh
+  on `/#/experience/koi-pond` works, mobile Pixel 7 layout has 0 px horizontal overflow on landing,
+  explorer, playground and settings; 0 page errors, 0 console errors, 0 failed requests.
+- Camera flow over HTTPS with Chromium's fake capture device (synthetic test pattern, no hands):
+  consent dialog shown before any camera request, touch fallback works, real MediaPipe WASM + model
+  load, GPU delegate starts (`MediaPipe · GPU delegate`), status "Tracker ready — show a hand",
+  measured latency 1243.9 ms and rate 1/s on software WebGL, hands tracked = 0, camera track is
+  `live` before stop and the stream is released on stop (`Camera off`).
+
 ## Local production build
 
 ```bash
@@ -91,3 +120,8 @@ Camera APIs need HTTPS; both the Vercel production URL and preview URLs are HTTP
   and is not the production deployment.
 - No custom domain is configured.
 - The deployment is a static SPA; server-side logging/analytics do not exist.
+- `npm audit --omit=dev` reports 0 vulnerabilities in production dependencies. A full `npm audit`
+  reports 6 advisories (3 moderate, 3 critical) in dev-only test tooling (vitest/tinypool/esbuild);
+  they are not part of the deployed bundle and were not changed to avoid breaking the test stack.
+- Real camera / real hands were not tested on the deployment; camera validation used a synthetic
+  Chromium capture device.
